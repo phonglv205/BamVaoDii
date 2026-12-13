@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hãy Tha Thứ Cho Anh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 5%;
+        }
+
+        .apology {
+            width: min(850px, 100%);
+            padding: 55px 50px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 24px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 12px 35px rgba(214, 51, 108, 0.18);
+        }
+
+        .apology h1 {
+            margin-bottom: 28px;
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.2rem, 6vw, 3.2rem);
+            color: #d6336c;
+        }
+
+        .apology p {
+            max-width: 760px;
+            margin: 0 auto 28px;
+            font-size: 1.05rem;
+        }
+
+        .romantic-checkbox {
+            display: none;
+        }
+
+        .romantic-checkbox + label {
+            display: inline-block;
+            position: relative;
+            margin-bottom: 20px;
+            padding-left: 38px;
+            cursor: pointer;
+            color: #555;
+            font-size: 1.1rem;
+        }
+
+        .romantic-checkbox + label::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 1px;
+            width: 26px;
+            height: 26px;
+            border: 2px solid #d6336c;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .romantic-checkbox:checked + label::after {
+            content: '❤';
+            position: absolute;
+            left: 6px;
+            top: -5px;
+            color: #d6336c;
+            font-size: 20px;
+            animation: heartBeat 0.5s;
+        }
+
+        .hidden-message {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 12px;
+        }
+
+        .hidden-message p {
+            margin-bottom: 18px;
+        }
+
+        .choice-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: nowrap;
+            gap: 24px;
+            min-height: 70px;
+        }
+
+        .choice-group label {
+            margin: 8px 0;
+        }
+
+        #not-forgive-check + label {
+            position: relative;
+            transition: transform 0.25s ease;
+            user-select: none;
+        }
+
+        .not-forgive-message {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 12px;
+        }
+
+        .forgive-btn {
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #d6336c, #ff9a9e);
+            box-shadow: 0 5px 15px rgba(214, 51, 108, 0.35);
+            color: white;
+            cursor: pointer;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.25rem;
+            transition: 0.3s ease;
+        }
+
+        .forgive-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(214, 51, 108, 0.5);
+        }
+
+        .image-surprise {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: none;
+            overflow: hidden;
+            background: transparent;
+            pointer-events: none;
+        }
+
+        .image-surprise.active {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .floating-heart-photo {
+            position: absolute;
+            width: clamp(110px, 18vw, 190px);
+            height: clamp(110px, 18vw, 190px);
+            z-index: 2001;
+            clip-path: polygon(50% 91%, 8% 58%, 8% 35%, 14% 18%, 28% 8%, 43% 10%, 50% 21%, 57% 10%, 72% 8%, 86% 18%, 92% 35%, 92% 58%);
+            background: white;
+            filter: drop-shadow(0 12px 18px rgba(214, 51, 108, 0.32));
+            animation: floatHeart cubic-bezier(0.24, 0.61, 0.38, 1) forwards;
+            will-change: transform, opacity;
+        }
+
+        .floating-heart-photo img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        .close-surprise {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            z-index: 2100;
+            pointer-events: auto;
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: white;
+            color: #d6336c;
+            cursor: pointer;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.18);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(-3deg) scale(0.72);
+                opacity: 1;
+            }
+            15% {
+                transform: translate3d(var(--drift-soft), -16vh, 0) rotate(2deg) scale(0.86);
+                opacity: 1;
+            }
+            38% {
+                transform: translate3d(var(--drift), -39vh, 0) rotate(-2deg) scale(1);
+                opacity: 1;
+            }
+            62% {
+                transform: translate3d(var(--drift-back), -68vh, 0) rotate(3deg) scale(0.96);
+                opacity: 1;
+            }
+            82% {
+                transform: translate3d(var(--drift-soft), -92vh, 0) rotate(-2deg) scale(0.92);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translate3d(var(--drift-back), -112vh, 0) rotate(1deg) scale(0.88);
+                opacity: 0;
+            }
+        }
+
+        .floating-elements {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            animation: float 10s linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-20vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.3); }
+            50% { transform: scale(0.8); }
+            75% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 4%;
+            }
+
+            .apology {
+                padding: 40px 22px;
+            }
+
+            .apology p {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements" id="floatingElements"></div>
+
+    <main class="container">
+        <section class="apology" id="apology">
+            <h1>Em Có Thể Tha Thứ Cho Anh Không?</h1>
+            <p>
+                Anh xin lỗi em. Anh biết anh đã làm em buồn và điều đó không dễ chịu chút nào.
+                Anh đã suy nghĩ lại và nhận ra mình sai ở chỗ nào, nên lần sau anh sẽ cẩn thận hơn với lời nói và hành động của mình.<br><br>
+
+                Em không cần phải đáp lại ngay, cũng không cần ép mình tha thứ nếu em chưa sẵn sàng.
+                Anh chỉ mong em biết rằng anh trân trọng em, và anh thật sự muốn sửa sai để chúng ta có thể nhẹ lòng trở lại.<br><br>
+
+                Nếu em còn muốn nói chuyện, anh sẽ lắng nghe.
+                Nếu em cần thời gian, anh sẽ chờ và tôn trọng em.
+                Cảm ơn em vì đã đọc những điều anh muốn nói 💙
+            </p>
+
+            <div class="choice-group">
+                <input type="checkbox" id="forgive-check" class="romantic-checkbox">
+                <label for="forgive-check">Em chọn tha thứ cho anh</label>
+
+                <input type="checkbox" id="not-forgive-check" class="romantic-checkbox" disabled>
+                <label for="not-forgive-check">Em không đồng ý tha thứ cho anh</label>
+            </div>
+
+            <div id="forgive-message" class="hidden-message">
+                <p>Cảm ơn em, tình yêu của anh ❤️ Anh hứa sẽ bù đắp cho em từng ngày.</p>
+                <button class="forgive-btn" id="final-btn">Nhấn để nhận bất ngờ đặc biệt</button>
+            </div>
+
+            <div id="not-forgive-message" class="not-forgive-message">
+                <p>Anh hiểu em. Anh sẽ chờ em, không ép buộc em và luôn tôn trọng cảm xúc của em 💔.</p>
+            </div>
+        </section>
+    </main>
+
+    <div class="image-surprise" id="image-surprise" role="dialog" aria-modal="true" aria-label="Những khoảnh khắc đặc biệt">
+        <button class="close-surprise" id="close-surprise" aria-label="Đóng">&times;</button>
+    </div>
+
+    <script>
+        function createFloatingElements() {
+            const container = document.getElementById('floatingElements');
+            const elements = ['❤', '💖', '💗', '💓', '💞', '💕', '🌸', '🌹', '💌'];
+
+            for (let i = 0; i < 40; i++) {
+                const element = document.createElement('div');
+                element.className = 'floating-element';
+                element.textContent = elements[Math.floor(Math.random() * elements.length)];
+                element.style.left = Math.random() * 100 + 'vw';
+                element.style.animationDuration = 5 + Math.random() * 15 + 's';
+                element.style.animationDelay = Math.random() * 5 + 's';
+                element.style.fontSize = 15 + Math.random() * 25 + 'px';
+                element.style.color = `hsla(${Math.random() * 60 + 330}, 100%, 70%, ${0.3 + Math.random() * 0.7})`;
+                container.appendChild(element);
+            }
+        }
+
+        function createHeartExplosion(count) {
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.textContent = ['❤', '💖', '💗', '💓', '💞', '💕'][Math.floor(Math.random() * 6)];
+                heart.style.position = 'fixed';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = Math.random() * 100 + 'vh';
+                heart.style.fontSize = 30 + Math.random() * 40 + 'px';
+                heart.style.zIndex = '1000';
+                heart.style.transition = 'all 3s ease-out';
+                heart.style.opacity = '1';
+                document.body.appendChild(heart);
+
+                requestAnimationFrame(() => {
+                    heart.style.transform = 'translateY(-160px) scale(1.5)';
+                    heart.style.opacity = '0';
+                });
+
+                setTimeout(() => heart.remove(), 3000);
+            }
+        }
+
+        const forgiveCheck = document.getElementById('forgive-check');
+        const notForgiveCheck = document.getElementById('not-forgive-check');
+        const forgiveMessage = document.getElementById('forgive-message');
+        const notForgiveMessage = document.getElementById('not-forgive-message');
+
+        forgiveCheck.addEventListener('change', function() {
+            if (this.checked) {
+                notForgiveCheck.checked = false;
+                notForgiveMessage.style.display = 'none';
+                forgiveMessage.style.display = 'block';
+                createHeartExplosion(50);
+                setTimeout(() => forgiveMessage.scrollIntoView({ behavior: 'smooth' }), 300);
+            } else {
+                forgiveMessage.style.display = 'none';
+            }
+        });
+
+        notForgiveCheck.addEventListener('change', function() {
+            this.checked = false;
+            forgiveMessage.style.display = 'none';
+            notForgiveMessage.style.display = 'none';
+        });
+
+        const notForgiveLabel = document.querySelector('label[for="not-forgive-check"]');
+
+        function moveNotForgiveChoice() {
+            const horizontal = (Math.random() * 220) - 110;
+            const vertical = (Math.random() * 120) - 60;
+            notForgiveLabel.style.transform = `translate(${horizontal}px, ${vertical}px)`;
+        }
+
+        notForgiveLabel.addEventListener('mouseenter', moveNotForgiveChoice);
+        notForgiveLabel.addEventListener('click', function(event) {
+            event.preventDefault();
+            moveNotForgiveChoice();
+        });
+        notForgiveLabel.addEventListener('pointerdown', function(event) {
+            event.preventDefault();
+            moveNotForgiveChoice();
+        });
+
+        document.getElementById('final-btn').addEventListener('click', function() {
+            createHeartExplosion(100);
+            this.textContent = 'Anh yêu em nhiều hơn lời có thể nói!';
+            this.style.animation = 'heartBeat 1s infinite';
+
+            const surprise = document.getElementById('image-surprise');
+            surprise.classList.add('active');
+            launchHeartPhotos();
+        });
+
+        function launchHeartPhotos() {
+            const surprise = document.getElementById('image-surprise');
+            surprise.querySelectorAll('.floating-heart-photo').forEach(photo => photo.remove());
+
+            const imageSources = [
+                '../images/1.png',
+                '../images/2.png',
+                '../images/3.png',
+                '../images/4.png',
+                '../images/5.png',
+                '../images/6.png'
+            ];
+            const repeatedSources = [
+                ...imageSources,
+                ...imageSources,
+                ...imageSources,
+                ...imageSources
+            ];
+
+            repeatedSources.forEach((source, index) => {
+                const heartPhoto = document.createElement('div');
+                heartPhoto.className = 'floating-heart-photo';
+                heartPhoto.style.left = (Math.random() * 88) + 'vw';
+                heartPhoto.style.top = (Math.random() * 82) + 'vh';
+                const drift = (Math.random() * 220) - 110;
+                heartPhoto.style.setProperty('--drift', drift + 'px');
+                heartPhoto.style.setProperty('--drift-back', (drift * -0.6) + 'px');
+                heartPhoto.style.setProperty('--drift-soft', (drift * 0.35) + 'px');
+                heartPhoto.style.animationDuration = (8 + Math.random() * 3) + 's';
+                heartPhoto.style.animationDelay = (Math.random() * 0.4) + 's';
+                heartPhoto.style.animationIterationCount = 'infinite';
+
+                const image = document.createElement('img');
+                image.src = source;
+                image.alt = `Khoảnh khắc ${index + 1}`;
+                heartPhoto.appendChild(image);
+                surprise.appendChild(heartPhoto);
+            });
+        }
+
+        document.getElementById('close-surprise').addEventListener('click', function() {
+            document.getElementById('image-surprise').classList.remove('active');
+        });
+
+        document.getElementById('image-surprise').addEventListener('click', function(event) {
+            if (event.target === this) {
+                this.classList.remove('active');
+            }
+        });
+
+        window.addEventListener('load', createFloatingElements);
+    </script>
+</body>
+</html>
